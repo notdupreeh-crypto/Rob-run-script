@@ -1,5 +1,5 @@
 -- ==========================================
--- Vanish-style Menu (Рабочая версия + Aimbot)
+-- Vanish-style Menu (FINAL VERSION)
 -- ==========================================
 
 local Players = game:GetService("Players")
@@ -16,9 +16,8 @@ if old then old:Destroy() end
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "VanishMenu"
 screenGui.ResetOnSpawn = false
-screenGui.DisplayOrder = 999 -- Поверх всего
+screenGui.DisplayOrder = 999
 screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
--- Для полной уверенности можно попробовать поместить в CoreGui (если экзекутор разрешает)
 pcall(function() screenGui.Parent = game:GetService("CoreGui") end)
 
 -- ========== ГЛАВНОЕ ОКНО ==========
@@ -38,7 +37,7 @@ mainStroke.Color = Color3.fromRGB(40, 40, 50)
 mainStroke.Thickness = 1
 mainStroke.Parent = main
 
--- ========== ВЕРХНЯЯ ПАНЕЛЬ (ВКЛАДКИ) ==========
+-- ========== ВЕРХНЯЯ ПАНЕЛЬ ==========
 local topBar = Instance.new("Frame")
 topBar.Size = UDim2.new(1, 0, 0, 45)
 topBar.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
@@ -71,7 +70,6 @@ tabLayout.Parent = tabsFrame
 
 local tabNames = {"Players", "Aimbot", "Roles", "NPC", "Vehicles"}
 local tabButtons = {}
-local currentPage = "Players"
 
 local function createTab(text, order)
     local tab = Instance.new("TextButton")
@@ -84,7 +82,6 @@ local function createTab(text, order)
     tab.BorderSizePixel = 0
     tab.LayoutOrder = order
     tab.Parent = tabsFrame
-    
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, 6)
     c.Parent = tab
@@ -95,7 +92,7 @@ for i, name in ipairs(tabNames) do
     tabButtons[name] = createTab(name, i)
 end
 
--- ========== ЛЕВАЯ ПАНЕЛЬ (НАСТРОЙКИ) ==========
+-- ========== ЛЕВАЯ ПАНЕЛЬ ==========
 local leftPanel = Instance.new("Frame")
 leftPanel.Size = UDim2.new(0.45, -10, 1, -55)
 leftPanel.Position = UDim2.new(0, 10, 0, 50)
@@ -107,105 +104,25 @@ local lpCorner = Instance.new("UICorner")
 lpCorner.CornerRadius = UDim.new(0, 8)
 lpCorner.Parent = leftPanel
 
-local leftScroll = Instance.new("ScrollingFrame")
-leftScroll.Size = UDim2.new(1, -10, 1, -10)
-leftScroll.Position = UDim2.new(0, 5, 0, 5)
-leftScroll.BackgroundTransparency = 1
-leftScroll.BorderSizePixel = 0
-leftScroll.ScrollBarThickness = 3
-leftScroll.ScrollBarImageColor3 = Color3.fromRGB(74, 108, 247)
-leftScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
-leftScroll.Parent = leftPanel
+local playersContainer = Instance.new("ScrollingFrame")
+playersContainer.Size = UDim2.new(1, -10, 1, -10)
+playersContainer.Position = UDim2.new(0, 5, 0, 5)
+playersContainer.BackgroundTransparency = 1
+playersContainer.BorderSizePixel = 0
+playersContainer.ScrollBarThickness = 3
+playersContainer.ScrollBarImageColor3 = Color3.fromRGB(74, 108, 247)
+playersContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+playersContainer.Parent = leftPanel
 
 local leftLayout = Instance.new("UIListLayout")
 leftLayout.Padding = UDim.new(0, 6)
 leftLayout.SortOrder = Enum.SortOrder.LayoutOrder
-leftLayout.Parent = leftScroll
+leftLayout.Parent = playersContainer
 
 leftLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-    leftScroll.CanvasSize = UDim2.new(0, 0, 0, leftLayout.AbsoluteContentSize.Y + 10)
+    playersContainer.CanvasSize = UDim2.new(0, 0, 0, leftLayout.AbsoluteContentSize.Y + 10)
 end)
 
--- ========== ПРАВАЯ ПАНЕЛЬ (PREVIEW) ==========
-local rightPanel = Instance.new("Frame")
-rightPanel.Size = UDim2.new(0.55, -20, 1, -55)
-rightPanel.Position = UDim2.new(0.45, 10, 0, 50)
-rightPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
-rightPanel.BorderSizePixel = 0
-rightPanel.Parent = main
-
-local rpCorner = Instance.new("UICorner")
-rpCorner.CornerRadius = UDim.new(0, 8)
-rpCorner.Parent = rightPanel
-
-local previewTitle = Instance.new("TextLabel")
-previewTitle.Size = UDim2.new(1, -20, 0, 20)
-previewTitle.Position = UDim2.new(0, 10, 0, 10)
-previewTitle.BackgroundTransparency = 1
-previewTitle.Text = "Preview Profile"
-previewTitle.TextColor3 = Color3.fromRGB(180, 180, 190)
-previewTitle.Font = Enum.Font.GothamBold
-previewTitle.TextSize = 12
-previewTitle.TextXAlignment = Enum.TextXAlignment.Left
-previewTitle.Parent = rightPanel
-
--- Силуэт
-local function drawSilhouette()
-    local silhouette = Instance.new("Frame")
-    silhouette.Size = UDim2.new(0, 80, 0, 160)
-    silhouette.Position = UDim2.new(0.5, -40, 0.5, -70)
-    silhouette.BackgroundTransparency = 1
-    silhouette.Parent = rightPanel
-
-    local head = Instance.new("Frame")
-    head.Size = UDim2.new(0, 20, 0, 20)
-    head.Position = UDim2.new(0.5, -10, 0, 0)
-    head.BackgroundColor3 = Color3.fromRGB(100, 100, 110)
-    head.BorderSizePixel = 0
-    head.Parent = silhouette
-    local hc = Instance.new("UICorner")
-    hc.CornerRadius = UDim.new(1, 0)
-    hc.Parent = head
-
-    local torso = Instance.new("Frame")
-    torso.Size = UDim2.new(0, 30, 0, 60)
-    torso.Position = UDim2.new(0.5, -15, 0, 25)
-    torso.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
-    torso.BorderSizePixel = 0
-    torso.Parent = silhouette
-
-    local lArm = Instance.new("Frame")
-    lArm.Size = UDim2.new(0, 10, 0, 60)
-    lArm.Position = UDim2.new(0.5, -30, 0, 25)
-    lArm.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-    lArm.BorderSizePixel = 0
-    lArm.Parent = silhouette
-
-    local rArm = Instance.new("Frame")
-    rArm.Size = UDim2.new(0, 10, 0, 60)
-    rArm.Position = UDim2.new(0.5, 20, 0, 25)
-    rArm.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-    rArm.BorderSizePixel = 0
-    rArm.Parent = silhouette
-
-    local lLeg = Instance.new("Frame")
-    lLeg.Size = UDim2.new(0, 12, 0, 70)
-    lLeg.Position = UDim2.new(0.5, -16, 0, 85)
-    lLeg.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-    lLeg.BorderSizePixel = 0
-    lLeg.Parent = silhouette
-
-    local rLeg = Instance.new("Frame")
-    rLeg.Size = UDim2.new(0, 12, 0, 70)
-    rLeg.Position = UDim2.new(0.5, 4, 0, 85)
-    rLeg.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-    rLeg.BorderSizePixel = 0
-    rLeg.Parent = silhouette
-end
-drawSilhouette()
-
--- ========== КОНТЕЙНЕРЫ ДЛЯ ПЕРЕКЛЮЧАТЕЛЕЙ (ПО ВКЛАДКАМ) ==========
-local playersContainer = leftScroll
 local aimbotContainer = Instance.new("ScrollingFrame")
 aimbotContainer.Size = UDim2.new(1, -10, 1, -10)
 aimbotContainer.Position = UDim2.new(0, 5, 0, 5)
@@ -226,8 +143,66 @@ aimLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
     aimbotContainer.CanvasSize = UDim2.new(0, 0, 0, aimLayout.AbsoluteContentSize.Y + 10)
 end)
 
+-- ========== ПРАВАЯ ПАНЕЛЬ (PREVIEW) ==========
+local rightPanel = Instance.new("Frame")
+rightPanel.Size = UDim2.new(0.55, -20, 1, -55)
+rightPanel.Position = UDim2.new(0.45, 10, 0, 50)
+rightPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+rightPanel.BorderSizePixel = 0
+rightPanel.ClipDescendants = true
+rightPanel.Parent = main
+
+local rpCorner = Instance.new("UICorner")
+rpCorner.CornerRadius = UDim.new(0, 8)
+rpCorner.Parent = rightPanel
+
+local previewTitle = Instance.new("TextLabel")
+previewTitle.Size = UDim2.new(1, -20, 0, 20)
+previewTitle.Position = UDim2.new(0, 10, 0, 10)
+previewTitle.BackgroundTransparency = 1
+previewTitle.Text = "Preview Profile"
+previewTitle.TextColor3 = Color3.fromRGB(180, 180, 190)
+previewTitle.Font = Enum.Font.GothamBold
+previewTitle.TextSize = 12
+previewTitle.TextXAlignment = Enum.TextXAlignment.Left
+previewTitle.Parent = rightPanel
+
+local previewContainer = Instance.new("Frame")
+previewContainer.Size = UDim2.new(1, 0, 1, -40)
+previewContainer.Position = UDim2.new(0, 0, 0, 40)
+previewContainer.BackgroundTransparency = 1
+previewContainer.Parent = rightPanel
+
+local silhouette = Instance.new("Frame")
+silhouette.Size = UDim2.new(0, 80, 0, 160)
+silhouette.Position = UDim2.new(0.5, -40, 0.5, -80)
+silhouette.BackgroundTransparency = 1
+silhouette.Parent = previewContainer
+
+local function createPart(parent, size, pos, color, cornerRadius)
+    local p = Instance.new("Frame")
+    p.Size = size
+    p.Position = pos
+    p.BackgroundColor3 = color
+    p.BorderSizePixel = 0
+    p.Parent = parent
+    if cornerRadius then
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(1, 0)
+        c.Parent = p
+    end
+end
+
+local accentColor = Color3.fromRGB(74, 108, 247)
+createPart(silhouette, UDim2.new(0, 20, 0, 20), UDim2.new(0.5, -10, 0, 0), accentColor, true)
+createPart(silhouette, UDim2.new(0, 30, 0, 60), UDim2.new(0.5, -15, 0, 25), accentColor)
+createPart(silhouette, UDim2.new(0, 10, 0, 60), UDim2.new(0.5, -30, 0, 25), accentColor)
+createPart(silhouette, UDim2.new(0, 10, 0, 60), UDim2.new(0.5, 20, 0, 25), accentColor)
+createPart(silhouette, UDim2.new(0, 12, 0, 70), UDim2.new(0.5, -16, 0, 85), accentColor)
+createPart(silhouette, UDim2.new(0, 12, 0, 70), UDim2.new(0.5, 4, 0, 85), accentColor)
+
 -- ========== ЛОГИКА ESP ==========
-local espData = { Box = false, Nickname = false, Distance = false, Weapon = false, Skeleton = false }
+local espData = { Chams = false, Nickname = false, Distance = false, Weapon = false }
 local espObjects = {}
 local boxHighlights = {}
 
@@ -299,14 +274,14 @@ local function setupESPForPlayer(player)
         espObjects[player] = { billboard = billboard, name = nameLbl, dist = distLbl, weapon = weapLbl }
     end
 
-    if espData.Box then
+    if espData.Chams then
         if not boxHighlights[player] then
             local highlight = Instance.new("Highlight")
-            highlight.Name = "BoxESP"
+            highlight.Name = "ChamsESP"
             highlight.Adornee = char
-            highlight.FillColor = Color3.fromRGB(255, 255, 255)
-            highlight.FillTransparency = 0.8
-            highlight.OutlineColor = Color3.fromRGB(74, 108, 247)
+            highlight.FillColor = Color3.fromRGB(74, 108, 247)
+            highlight.FillTransparency = 0.5
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
             highlight.OutlineTransparency = 0
             highlight.Parent = char
             boxHighlights[player] = highlight
@@ -363,14 +338,8 @@ RunService.RenderStepped:Connect(function()
 end)
 
 -- ========== ЛОГИКА AIMBOT ==========
-local aimData = {
-    Enabled = false,
-    WallCheck = false,
-    TargetPart = "Head", -- "Head", "Torso", "Nearest"
-    FOV = 150
-}
+local aimData = { Enabled = false, WallCheck = false, TargetPart = "Head", FOV = 150 }
 
--- Функция проверки видимости (WallCheck)
 local function isVisible(character)
     if not aimData.WallCheck then return true end
     if not character or not character:FindFirstChild("Head") then return false end
@@ -383,7 +352,6 @@ local function isVisible(character)
     return result == nil
 end
 
--- Поиск цели
 local function getTarget()
     local closestPart = nil
     local shortestDist = aimData.FOV
@@ -395,11 +363,9 @@ local function getTarget()
             if hum and hum.Health > 0 and char:FindFirstChild("Head") then
                 local targetPart = char.Head
                 
-                -- Определяем, куда целиться
                 if aimData.TargetPart == "Torso" then
                     targetPart = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso") or char.Head
                 elseif aimData.TargetPart == "Nearest" then
-                    -- Выбираем ближайшую часть к курсору
                     local parts = {char.Head, char:FindFirstChild("UpperTorso"), char:FindFirstChild("LowerTorso")}
                     local bestPart = char.Head
                     local bestDist = math.huge
@@ -434,22 +400,17 @@ local function getTarget()
     return closestPart
 end
 
--- Цикл аимбота
 RunService.RenderStepped:Connect(function()
     if aimData.Enabled and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
         local target = getTarget()
-        if target then
-            if isVisible(target.Parent) then
-                local targetCFrame = CFrame.new(Camera.CFrame.Position, target.Position)
-                Camera.CFrame = Camera.CFrame:Lerp(targetCFrame, 0.25) -- 0.25 - плавность (чем больше, тем быстрее)
-            end
+        if target and isVisible(target.Parent) then
+            local targetCFrame = CFrame.new(Camera.CFrame.Position, target.Position)
+            Camera.CFrame = Camera.CFrame:Lerp(targetCFrame, 0.25)
         end
     end
 end)
 
--- ========== СОЗДАНИЕ ЭЛЕМЕНТОВ УПРАВЛЕНИЯ ==========
-
--- Функция создания тумблера (универсальная)
+-- ========== ЭЛЕМЕНТЫ УПРАВЛЕНИЯ ==========
 local function createToggle(parent, text, order, callback)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, -10, 0, 32)
@@ -506,7 +467,6 @@ local function createToggle(parent, text, order, callback)
     end)
 end
 
--- Функция создания текстовой кнопки (для выбора цели)
 local function createButton(parent, text, order, callback)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, -10, 0, 32)
@@ -519,25 +479,20 @@ local function createButton(parent, text, order, callback)
     btn.LayoutOrder = order
     btn.Parent = parent
     local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 6) c.Parent = btn
-    
-    btn.MouseButton1Click:Connect(function()
-        if callback then callback() end
-    end)
+    btn.MouseButton1Click:Connect(function() if callback then callback() end end)
     return btn
 end
 
 -- Заполняем вкладку "Players"
-createToggle(playersContainer, "Box", 1, function(state) espData.Box = state end)
+createToggle(playersContainer, "Chams", 1, function(state) espData.Chams = state end)
 createToggle(playersContainer, "Nickname", 2, function(state) espData.Nickname = state end)
 createToggle(playersContainer, "Distance", 3, function(state) espData.Distance = state end)
 createToggle(playersContainer, "Weapon", 4, function(state) espData.Weapon = state end)
-createToggle(playersContainer, "Skeleton", 5, function(state) espData.Skeleton = state end)
 
 -- Заполняем вкладку "Aimbot"
 createToggle(aimbotContainer, "Enable Aimbot", 1, function(state) aimData.Enabled = state end)
 createToggle(aimbotContainer, "Wall Check", 2, function(state) aimData.WallCheck = state end)
 
--- Выбор цели
 local targetBtnHead = createButton(aimbotContainer, "Target: Head", 3, function() end)
 local targetBtnTorso = createButton(aimbotContainer, "Target: Torso", 4, function() end)
 local targetBtnNearest = createButton(aimbotContainer, "Target: Nearest", 5, function() end)
@@ -551,11 +506,10 @@ end
 targetBtnHead.MouseButton1Click:Connect(function() aimData.TargetPart = "Head" updateTargetButtons("Head") end)
 targetBtnTorso.MouseButton1Click:Connect(function() aimData.TargetPart = "Torso" updateTargetButtons("Torso") end)
 targetBtnNearest.MouseButton1Click:Connect(function() aimData.TargetPart = "Nearest" updateTargetButtons("Nearest") end)
-updateTargetButtons("Head") -- по умолчанию
+updateTargetButtons("Head")
 
 -- Переключение вкладок
 local function switchTab(tabName)
-    currentPage = tabName
     for name, btn in pairs(tabButtons) do
         if name == tabName then
             btn.BackgroundColor3 = Color3.fromRGB(74, 108, 247)
@@ -581,15 +535,10 @@ end
 for name, btn in pairs(tabButtons) do
     btn.MouseButton1Click:Connect(function() switchTab(name) end)
 end
-switchTab("Players") -- стартовая вкладка
+switchTab("Players")
 
--- ========== РАЗБЛОКИРОВКА МЫШКИ ==========
--- Мы будем проверять, находится ли курсор над меню, и если да — разблокировать.
--- Простой способ: добавить кнопку "Toggle Mouse", либо автоматически при клике.
-
-local mouseUnlocked = false
+-- ========== РАЗБЛОКИРОВКА МЫШКИ И БИНДЫ ==========
 local function setMouseState(unlock)
-    mouseUnlocked = unlock
     if unlock then
         UserInputService.MouseBehavior = Enum.MouseBehavior.Default
         UserInputService.MouseIconEnabled = true
@@ -599,18 +548,22 @@ local function setMouseState(unlock)
     end
 end
 
--- При клике на любое место меню (кроме кнопок) разблокируем мышь
 main.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
         setMouseState(true)
     end
 end)
 
--- Если кликнуть вне меню (в игре) — блокируем обратно
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        main.Visible = not main.Visible
+        setMouseState(main.Visible)
+    end
+end)
+
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        -- Проверяем, находится ли курсор над меню
         local mousePos = UserInputService:GetMouseLocation()
         local mainAbsPos = main.AbsolutePosition
         local mainAbsSize = main.AbsoluteSize
@@ -620,9 +573,6 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
         end
     end
 end)
-
--- При открытии меню (например, по клавише) можно тоже разблокировать.
--- Если меню всегда открыто, мышь будет разблокирована, когда курсор над ним.
 
 -- ========== ПЕРЕТАСКИВАНИЕ ==========
 local dragging = false
@@ -652,4 +602,4 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
-print("Меню загружено! Aimbot, WallCheck, выбор цели и разблокировка мыши готовы.")
+print("Меню загружено! RightShift - скрыть/показать.")
